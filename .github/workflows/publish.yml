@@ -37,7 +37,9 @@ jobs:
         USER=${BENCHOPT_BRANCH%:*}
         BRANCH=${BENCHOPT_BRANCH##*:}
         echo "using branch $USER:$BRANCH"
-        pip install -U git+https://github.com/$USER/benchOpt@$BRANCH
+        # --force-reinstall: the branch can have the version of the release
+        # installed by requirements.txt, which pip would keep.
+        pip install --force-reinstall --no-deps git+https://github.com/$USER/benchOpt@$BRANCH
 
     # The pages of the unchanged result files are kept, see build_cache.json.
     - name: Restore the previous site
