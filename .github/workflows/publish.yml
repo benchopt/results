@@ -2,15 +2,22 @@ name: publish
 
 on:
   workflow_dispatch:
+    inputs:
+      full_rebuild:
+        description: Render all the result files, not only the changed ones
+        type: boolean
+        default: false
   push:
     branches:
       - main
 
+# The render job runs the plot code of the published benchmarks: only the
+# deploy job can write to the repo.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  plot_publish:
+  render:
     runs-on: ubuntu-latest
 
     steps:
@@ -31,9 +38,41 @@ jobs:
         BRANCH=${BENCHOPT_BRANCH##*:}
         echo "using branch $USER:$BRANCH"
         pip install -U git+https://github.com/$USER/benchOpt@$BRANCH
+
+    # The pages of the unchanged result files are kept, see build_cache.json.
+    - name: Restore the previous site
+      if: ${{ !inputs.full_rebuild }}
+      run: |
+        mkdir -p html
+        git fetch --depth 1 origin gh-pages
+        git archive FETCH_HEAD | tar -x -C html
+
     - name: Render
+      env:
+        # Fetches the plot code of the benchmarks from GitHub.
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         make render
+
+    - name: Upload the site
+      uses: actions/upload-artifact@v7
+      with:
+        name: site
+        path: html
+
+  deploy:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Download the site
+      uses: actions/download-artifact@v8
+      with:
+        name: site
+        path: html
 
     - name: Deploy 🚀
       uses: JamesIves/github-pages-deploy-action@v4
