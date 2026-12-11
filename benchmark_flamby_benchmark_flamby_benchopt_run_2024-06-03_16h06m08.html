@@ -2413,12 +2413,6 @@ g.hovertext:has(path + [data-unformatted*="lower fence"])
                                 <option value="objective_curve">
                                     Objective curve
                                 </option>
-                                <option value="suboptimality_curve">
-                                    Suboptimality curve
-                                </option>
-                                <option value="relative_suboptimality_curve">
-                                    Relative suboptimality curve
-                                </option>
                                 <option value="bar_chart">
                                     Bar chart
                                 </option>
@@ -2716,8 +2710,6 @@ g.hovertext:has(path + [data-unformatted*="lower fence"])
                                 <div class="mt-1 rounded-md shadow-sm">
                                     <select id="plot_kind" class="focus:ring-blue-500 focus:border-blue-500 block w-full h-8 px-4 sm:text-sm border-gray-300 rounded-md" onchange="setState({plot_kind: this.value})">
                                         <option value="objective_curve">objective_curve</option>
-                                        <option value="suboptimality_curve">suboptimality_curve</option>
-                                        <option value="relative_suboptimality_curve">relative_suboptimality_curve</option>
                                         <option value="bar_chart">bar_chart</option>
                                     </select>
                                 </div>
@@ -4230,6 +4222,8 @@ const getScatterData = () => {
         symbol: look.symbol,
         size: style.marker_size,
         color: look.color,
+        // Plotly spreads them over the points in view, 0 shows them all.
+        maxdisplayed: style.max_markers,
       },
       legendgroup: label,
       hovertemplate: label + ' <br> (%{x:.3e},%{y:.3e}) <extra></extra>',
@@ -6559,6 +6553,7 @@ const STYLE_TREE = [
     ]},
     {label: 'Markers', toggle: 'markers', children: [
       {key: 'marker_size', label: 'Size', default: 10, min: 1},
+      {key: 'max_markers', label: 'Max per curve', default: 10, min: 0},
     ]},
   ]},
   {label: 'Bars', charts: ['bar_chart'], children: [
