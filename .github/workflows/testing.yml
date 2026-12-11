@@ -16,7 +16,7 @@ jobs:
     - name: Install dependencies
       env:
         # Need to be of format repo:branch.
-        BENCHOPT_BRANCH: tomMoral:ENH_results_site_custom_plots
+        BENCHOPT_BRANCH: benchopt:main
       run: |
         pip install -r requirements.txt
 
