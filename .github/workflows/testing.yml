@@ -24,7 +24,17 @@ jobs:
         BRANCH=${BENCHOPT_BRANCH##*:}
         echo "using branch $USER:$BRANCH"
         pip install -U git+https://github.com/$USER/benchOpt@$BRANCH
+    # Only the result files of the PR are rendered, see build_cache.json.
+    - name: Restore the published site
+      run: |
+        mkdir -p html
+        git fetch --depth 1 origin gh-pages
+        git archive FETCH_HEAD | tar -x -C html
+
     - name: Render
+      env:
+        # Fetches the plot code of the benchmarks from GitHub.
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         make render
 
